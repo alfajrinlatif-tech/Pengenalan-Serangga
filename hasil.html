@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d0b">
+  <title>Hasil Identifikasi — InsectID</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .hasil-page { min-height:100vh; padding:118px 16px 40px; background:radial-gradient(ellipse at top,rgba(16,185,129,.12),transparent 42%),#090d0b; }
+    .hasil-shell { max-width:680px; margin:0 auto; }
+    .hasil-card { overflow:hidden; border:1px solid rgba(185,200,192,.13); border-radius:16px; background:rgba(17,23,21,.86); box-shadow:0 18px 48px rgba(0,0,0,.28); backdrop-filter:blur(14px); }
+    .hasil-photo { width:100%; max-height:420px; object-fit:cover; background:#050807; }
+    .hasil-body { padding:20px; }
+    .hasil-body h1 { color:#34d399; font-size:clamp(1.5rem,6vw,2.2rem); line-height:1.15; }
+    .scientific { color:#91a198; margin:4px 0 18px; font-style:italic; }
+    .hasil-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .hasil-item { padding:12px; border:1px solid rgba(185,200,192,.1); border-radius:12px; background:rgba(9,13,11,.42); }
+    .hasil-item.full { grid-column:1/-1; }
+    .hasil-item strong { display:block; margin-bottom:4px; color:#34d399; font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; }
+    .hasil-item p { color:#bac8c1; font-size:.88rem; line-height:1.55; }
+    .hasil-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+    .hasil-actions a { min-height:52px; display:flex; align-items:center; justify-content:center; border-radius:12px; text-align:center; font-weight:800; }
+    .hasil-actions .primary { background:#10b981; color:#06120d; }
+    .hasil-actions .secondary { border:1.5px solid rgba(52,211,153,.55); color:#34d399; }
+    .save-note { margin:14px 0 0; color:#91a198; font-size:.82rem; text-align:center; }
+    .empty-result { padding:40px 20px; text-align:center; color:#bac8c1; }
+    @media(max-width:680px){ .hasil-page{padding:82px 0 24px}.hasil-card{border-left:0;border-right:0;border-radius:0}.hasil-actions{position:sticky;bottom:0}.hasil-grid{grid-template-columns:1fr}.hasil-item.full{grid-column:auto}.hasil-photo{max-height:38vh} }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a class="navbar-brand" href="index.html"><span class="brand-icon">✳</span>Insect<span>ID</span></a>
+  </nav>
+  <main class="hasil-page">
+    <div class="hasil-shell">
+      <article class="hasil-card" id="hasil-card">
+        <div class="empty-result" id="empty-result">Hasil identifikasi tidak ditemukan. <a href="identifikasi.html" style="color:#34d399">Pindai lagi</a></div>
+      </article>
+    </div>
+  </main>
+  <script src="main.js"></script>
+  <script>
+    const card = document.getElementById('hasil-card');
+    let data = null;
+    try { data = JSON.parse(sessionStorage.getItem('insectIdentificationResult') || 'null'); } catch (_) {}
+    if (data) {
+      card.replaceChildren();
+      if (data.photo_path) {
+        const image = document.createElement('img');
+        image.className = 'hasil-photo';
+        image.src = data.photo_path;
+        image.alt = data.common_name || data.scientific_name || 'Foto serangga';
+        card.appendChild(image);
+      }
+      const body = document.createElement('div');
+      body.className = 'hasil-body';
+      const title = document.createElement('h1');
+      title.textContent = data.common_name || data.scientific_name || 'Hasil identifikasi';
+      const scientific = document.createElement('p');
+      scientific.className = 'scientific';
+      scientific.textContent = data.scientific_name ? `Nama ilmiah: ${data.scientific_name}` : '';
+      body.append(title, scientific);
+      const grid = document.createElement('div');
+      grid.className = 'hasil-grid';
+      [
+        ['Deskripsi', data.description],
+        ['Ciri-ciri fisik', data.physical_traits],
+        ['Makanan', data.food_info],
+        ['Habitat', data.habitat],
+        ['Peran ekosistem', data.ecosystem_role]
+      ].forEach(([label, value], index) => {
+        const item = document.createElement('section');
+        item.className = 'hasil-item' + (index === 4 ? ' full' : '');
+        const head = document.createElement('strong');
+        head.textContent = label;
+        const text = document.createElement('p');
+        text.textContent = value || 'Belum diketahui';
+        item.append(head, text);
+        grid.appendChild(item);
+      });
+      body.appendChild(grid);
+      if (Number.isFinite(Number(data.confidence))) {
+        const confidence = document.createElement('p');
+        confidence.className = 'save-note';
+        confidence.textContent = `Keyakinan model: ${Math.round(Number(data.confidence)*100)}% — hasil AI dapat keliru.`;
+        body.appendChild(confidence);
+      }
+      const actions = document.createElement('div');
+      actions.className = 'hasil-actions';
+      const scanAgain = document.createElement('a');
+      scanAgain.className = 'primary';
+      scanAgain.href = 'identifikasi.html';
+      scanAgain.textContent = '📷 Pindai Lagi';
+      const dashboard = document.createElement('a');
+      dashboard.className = 'secondary';
+      dashboard.href = 'dashboard.html';
+      dashboard.textContent = 'Dashboard';
+      actions.append(scanAgain, dashboard);
+      body.appendChild(actions);
+      const note = document.createElement('p');
+      note.className = 'save-note';
+      note.textContent = data.saved ? '✅ Hasil tersimpan di riwayat akunmu.' : 'Hasil dapat dilihat tanpa akun.';
+      body.appendChild(note);
+      card.appendChild(body);
+    }
+  </script>
+</body>
+</html>

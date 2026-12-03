@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Identifikasi Serangga — InsectID</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .page .id-wrap { max-width: 680px; width: 100%; margin: 0 auto; padding: 118px 14px 40px; }
+    .id-header { text-align: center; margin-bottom: 14px; }
+    .id-header h1 { color: #e8f2ed; font-size: clamp(1.35rem, 5vw, 1.8rem); }
+    .id-header p { color: #91a198; font-size: 0.86rem; margin-top: 4px; }
+    .id-layout { display: block; }
+    .id-input-panel { width: 100%; min-width: 0; padding: 10px; border: 1px solid rgba(185,200,192,.13); border-radius: 16px; background: rgba(17,23,21,.82); box-shadow: 0 18px 48px rgba(0,0,0,.28); backdrop-filter: blur(14px); }
+    .panel-heading, .id-result-panel { display: none; }
+    .kamera-box { width: 100%; max-width: 600px; height: min(68vh, 600px); min-height: 420px; margin: 0 auto; overflow: hidden; position: relative; border: 1px solid rgba(52,211,153,.28); border-radius: 16px; background: #050807; }
+    #video, #foto-preview { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; }
+    #foto-preview { z-index: 2; display: none; }
+    #canvas { display: none; }
+    .kamera-placeholder { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #91a198; }
+    .kamera-placeholder .ph-icon { color: #34d399; font-size: 2.5rem; }
+    .viewfinder-corner { position:absolute; z-index:4; width:28px; height:28px; border-color:#34d399; border-style:solid; filter:drop-shadow(0 0 5px rgba(52,211,153,.55)); }
+    .corner-top-left { top:12%; left:12%; border-width:2px 0 0 2px; border-radius:7px 0 0; }
+    .corner-top-right { top:12%; right:12%; border-width:2px 2px 0 0; border-radius:0 7px 0 0; }
+    .corner-bottom-left { bottom:12%; left:12%; border-width:0 0 2px 2px; border-radius:0 0 0 7px; }
+    .corner-bottom-right { bottom:12%; right:12%; border-width:0 2px 2px 0; border-radius:0 0 7px; }
+    .scan-loading { position:absolute; inset:0; z-index:8; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:rgba(5,8,7,.52); backdrop-filter:blur(5px); color:#34d399; font-weight:700; opacity:0; visibility:hidden; pointer-events:none; transition:opacity .28s ease, visibility .28s ease; }
+    .scan-loading.show { opacity:1; visibility:visible; pointer-events:auto; }
+    .spinner { width:38px; height:38px; border:3px solid rgba(52,211,153,.16); border-top-color:#34d399; border-radius:50%; animation:spin .7s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .camera-error { display:none; position:absolute; z-index:9; left:12px; right:12px; bottom:12px; padding:12px; border:1px solid rgba(251,113,133,.28); border-radius:12px; background:rgba(20,10,12,.92); color:#fda4af; text-align:center; font-size:.86rem; }
+    .camera-error.show { display:block; }
+    .camera-error button { margin-top:8px; min-height:38px; padding:8px 14px; border:1px solid #34d399; border-radius:10px; background:rgba(16,185,129,.12); color:#34d399; }
+    .kamera-controls { display:flex; flex-wrap:wrap; gap:10px; margin:10px auto 0; max-width:600px; }
+    .kamera-controls .btn-camera { flex:1 1 220px; justify-content:center; }
+    .btn-camera { min-height:52px; border-radius:12px; border:1px solid rgba(52,211,153,.35); background:#10b981; color:#06120d; font-size:.92rem; font-weight:800; }
+    .btn-camera.secondary { background:transparent; color:#34d399; border:1.5px solid rgba(52,211,153,.55); }
+    .btn-camera:disabled { opacity:.55; cursor:not-allowed; }
+    #file-input { display:none; }
+    @media (max-width:680px) {
+      .navbar { top:8px; width:calc(100% - 16px); height:60px; margin:8px auto -68px; padding:0 14px; }
+      .page .id-wrap { max-width:none; padding:82px 0 0; }
+      .id-header { display:none; }
+      .id-input-panel { min-height:calc(100vh - 82px); padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+      .kamera-box { max-width:none; height:calc(100vh - 154px); min-height:360px; border-radius:0; border-left:0; border-right:0; }
+      .kamera-controls { position:static; display:flex; flex-wrap:nowrap; margin:10px auto 0; padding:10px 12px; background:transparent; backdrop-filter:none; border:0; }
+      .kamera-controls .btn-camera { min-width:0; flex:1 1 0; }
+    }
+    @media (min-width:681px) {
+      .kamera-box { aspect-ratio:3/4; height:auto; max-height:680px; }
+    }
+  </style>
+</head>
+<body class="identifikasi-page">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-contained">
+    <div class="navbar-container">
+      <div class="navbar-brand">
+        <div class="brand-icon">✳</div>
+        Insect<span>ID</span>
+      </div>
+      <button class="navbar-toggle" aria-label="Buka menu" aria-controls="primary-navigation" aria-expanded="false">☰</button>
+      <ul class="navbar-links" id="primary-navigation">
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="identifikasi.html" class="active">Identifikasi</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="page">
+    <div class="container id-wrap">
+      <div class="id-header" data-reveal><h1>Identifikasi Serangga</h1><p>Pindai serangga dengan kamera atau unggah foto.</p></div>
+      <div class="id-layout">
+        <section class="id-input-panel" aria-label="Pemindai serangga" data-reveal>
+          <div class="kamera-box" id="kamera-box">
+            <video id="video" autoplay playsinline></video>
+            <img id="foto-preview" alt="Foto serangga yang dipilih">
+            <div class="kamera-placeholder" id="kamera-placeholder">
+              <div class="ph-icon">⌁</div>
+              <p>Menyalakan kamera...</p>
+            </div>
+            <span class="viewfinder-corner corner-top-left"></span>
+            <span class="viewfinder-corner corner-top-right"></span>
+            <span class="viewfinder-corner corner-bottom-left"></span>
+            <span class="viewfinder-corner corner-bottom-right"></span>
+            <div class="scan-loading" id="scan-loading" role="status" aria-live="polite">
+              <div class="spinner"></div><span>Menganalisis...</span>
+            </div>
+            <div class="camera-error" id="camera-error" role="alert">
+              <p id="camera-error-text"></p>
+              <button type="button" id="btn-coba-kamera">Coba lagi</button>
+            </div>
+          </div>
+          <canvas id="canvas"></canvas>
+          <div class="kamera-controls">
+            <button class="btn-camera" id="btn-capture" type="button" disabled>📷 Scan / Ambil Foto</button>
+            <button class="btn-camera secondary" id="btn-upload" type="button">🖼️ Unggah Foto</button>
+            <input type="file" id="file-input" accept="image/*">
+          </div>
+        </section>
+      </div>
+    </div>
+    <footer class="footer">
+      <p>© 2026 InsectID · Identifikasi gambar dengan <a href="https://ai.google.dev/gemini-api/docs/models" style="color:var(--green-light);">Gemini API</a></p>
+    </footer>
+  </main>
+
+  <script src="main.js"></script>
+
+  <script>
+    const video   = document.getElementById('video');
+    const canvas  = document.getElementById('canvas');
+    const preview = document.getElementById('foto-preview');
+    const fileInput = document.getElementById('file-input');
+    const captureButton = document.getElementById('btn-capture');
+    const uploadButton = document.getElementById('btn-upload');
+    const loadingOverlay = document.getElementById('scan-loading');
+    const cameraError = document.getElementById('camera-error');
+    const cameraErrorText = document.getElementById('camera-error-text');
+    let busy = false;
+    let previewObjectUrl = null;
+
+    function clearPhotoPreview() {
+      preview.style.display = 'none';
+      preview.removeAttribute('src');
+      if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
+      }
+    }
+
+    function showPhotoPreview(photo) {
+      clearPhotoPreview();
+      previewObjectUrl = URL.createObjectURL(photo);
+      preview.src = previewObjectUrl;
+      preview.style.display = 'block';
+    }
+
+    function showCameraError(message) {
+      cameraErrorText.textContent = message;
+      cameraError.classList.add('show');
+    }
+
+    function hideCameraError() {
+      cameraError.classList.remove('show');
+    }
+
+    function setLoading(show) {
+      busy = show;
+      loadingOverlay.classList.toggle('show', show);
+      document.getElementById('kamera-box').classList.toggle('is-processing', show);
+      captureButton.disabled = show;
+      uploadButton.disabled = show;
+    }
+
+    async function startCamera({ retainError = false } = {}) {
+      if (!retainError) hideCameraError();
+      clearPhotoPreview();
+      document.getElementById('kamera-box').classList.remove('is-processing');
+      document.getElementById('kamera-placeholder').style.display = 'flex';
+      video.style.display = 'none';
+      captureButton.disabled = true;
+      try {
+        await InsectApp.startCamera(video);
+        document.getElementById('kamera-placeholder').style.display = 'none';
+        video.style.display = 'block';
+        document.getElementById('kamera-box').classList.add('is-camera-active');
+        captureButton.disabled = false;
+      } catch (error) {
+        InsectApp.stopCamera(video);
+        document.getElementById('kamera-box').classList.remove('is-camera-active');
+        document.getElementById('kamera-placeholder').style.display = 'none';
+        video.style.display = 'none';
+        showCameraError(error.message || 'Kamera tidak dapat dibuka.');
+      }
+    }
+
+    async function submitPhoto(photo) {
+      showPhotoPreview(photo);
+      setLoading(true);
+      InsectApp.stopCamera(video);
+      document.getElementById('kamera-box').classList.remove('is-camera-active');
+      video.style.display = 'none';
+      try {
+        const data = await InsectApp.identifyPhoto(photo);
+        sessionStorage.setItem('insectIdentificationResult', JSON.stringify(data));
+        location.assign('hasil.html');
+      } catch (error) {
+        setLoading(false);
+        showCameraError(error.message || 'Identifikasi gagal. Silakan coba lagi.');
+        startCamera({ retainError: true });
+      }
+    }
+
+    async function captureAndSubmit() {
+      if (busy) return;
+      try {
+        const photo = await InsectApp.captureFrame(video, canvas);
+        await submitPhoto(photo);
+      } catch (error) {
+        showCameraError(error.message || 'Foto belum siap. Tunggu kamera aktif, lalu coba lagi.');
+      }
+    }
+
+    uploadButton.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', async event => {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showCameraError('Pilih file gambar yang valid.');
+        return;
+      }
+      hideCameraError();
+      setLoading(true);
+      try {
+        const compressed = await InsectApp.compressImage(file);
+        await submitPhoto(compressed);
+      } catch (error) {
+        setLoading(false);
+        showCameraError(error.message || 'Foto tidak dapat diproses. Coba pilih file lain.');
+      }
+    });
+    captureButton.addEventListener('click', captureAndSubmit);
+    document.getElementById('btn-coba-kamera').addEventListener('click', startCamera);
+    window.addEventListener('pagehide', () => {
+      InsectApp.stopCamera(video);
+      clearPhotoPreview();
+    });
+    startCamera();
+  </script>
+
+</body>
+</html>

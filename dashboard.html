@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — InsectID</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard-page">
+  <nav class="navbar navbar-contained">
+    <div class="navbar-container">
+      <a class="navbar-brand" href="index.html"><span class="brand-icon">✳</span>Insect<span>ID</span></a>
+      <button class="navbar-toggle" aria-label="Buka menu" aria-controls="primary-navigation" aria-expanded="false">☰</button>
+      <ul class="navbar-links" id="primary-navigation">
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="dashboard.html" class="active">Dashboard</a></li>
+        <li><a href="identifikasi.html">Identifikasi</a></li>
+      </ul>
+    </div>
+  </nav>
+  <main class="page">
+    <div class="container dash-wrap">
+      <header class="dash-header" data-reveal>
+        <div><p class="eyebrow">RUANG EKSPLORASI PRIBADI</p><h1>Dashboard<span>.</span></h1>
+          <p>Ringkasan perjalananmu mengenali dunia serangga.</p></div>
+        <a href="identifikasi.html" class="btn btn-primary dashboard-cta">＋ Identifikasi baru</a>
+      </header>
+
+      <section class="bento-grid" aria-label="Statistik pengguna dan identifikasi">
+        <article class="bento-card bento-welcome" data-reveal>
+          <div class="welcome-copy"><p class="eyebrow">SENANG BERTEMU LAGI</p>
+            <h2 id="welcome-name">Penjelajah</h2>
+            <p id="welcome-message">Masuk untuk membuat koleksi temuanmu sendiri.</p></div>
+          <div class="welcome-orb" aria-hidden="true">✳</div>
+        </article>
+        <article class="bento-card bento-total" data-reveal>
+          <span class="bento-icon">⌕</span><span class="stat-num" id="stat-total">—</span>
+          <span class="stat-lbl">Identifikasi milikmu</span><span class="bento-caption">Tersimpan di riwayat akun</span>
+        </article>
+        <article class="bento-card bento-today" data-reveal>
+          <span class="bento-icon">◷</span><span class="stat-num" id="stat-today">—</span>
+          <span class="stat-lbl">Hari ini</span><span class="bento-caption">Temuan baru hari ini</span>
+        </article>
+        <article class="bento-card bento-categories" data-reveal>
+          <span class="bento-icon">◈</span><span class="stat-num" id="stat-categories">—</span>
+          <span class="stat-lbl">Kategori berbeda</span><span class="bento-caption">Keanekaragaman temuanmu</span>
+        </article>
+        <article class="bento-card bento-users" data-reveal>
+          <div class="user-card-head"><span class="bento-icon">◎</span><span class="login-status" id="login-status">Memeriksa sesi</span></div>
+          <p class="eyebrow">STATISTIK PENGGUNA</p>
+          <div class="user-stat-line"><span>Username aktif</span><strong id="active-username">Tamu</strong></div>
+          <div class="user-stat-line"><span>Total pengguna terdaftar</span><strong id="registered-users">—</strong></div>
+          <div class="user-stat-line"><span>Status login</span><strong id="login-status-text">Tamu</strong></div>
+          <div class="user-stat-line"><span>Identifikasimu</span><strong id="user-identifications">0</strong></div>
+          <button type="button" class="text-action" id="dashboard-account-action">Masuk atau daftar <span>↗</span></button>
+        </article>
+        <article class="bento-card bento-quick" data-reveal>
+          <p class="eyebrow">AKSES CEPAT</p><h2>Mulai<br>menjelajah.</h2>
+          <a href="identifikasi.html" class="quick-link"><span>Ambil foto serangga</span><span>↗</span></a>
+          <a href="index.html" class="quick-link"><span>Kembali ke beranda</span><span>↗</span></a>
+        </article>
+      </section>
+
+      <section class="history-section" id="riwayat" data-reveal>
+        <div class="history-heading"><div><p class="eyebrow">CATATAN PENEMUAN</p><h2>Riwayat identifikasi</h2></div>
+          <span class="history-private">◉ Hanya terlihat olehmu</span></div>
+        <div class="riwayat-box glass-panel">
+          <div class="riwayat-head"><h3>Temuan terbaru</h3><a href="identifikasi.html">＋ Tambah temuan</a></div>
+          <div id="riwayat-list"><div class="empty-riwayat"><div class="e-icon">✳</div><div>Memuat riwayat...</div></div></div>
+        </div>
+      </section>
+    </div>
+    <footer class="footer"><div class="container"><p>© 2026 InsectID · Prediksi model adalah perkiraan dan perlu diverifikasi.</p></div></footer>
+  </main>
+  <script src="main.js"></script>
+  <script>
+    async function loadDashboard() {
+      const listEl = document.getElementById('riwayat-list');
+      try {
+        const data = await InsectApp.getDashboardData();
+        document.getElementById('stat-today').textContent = data.stats.today;
+        document.getElementById('stat-total').textContent = data.stats.total;
+        document.getElementById('stat-categories').textContent = data.stats.categories;
+        document.getElementById('registered-users').textContent = data.registered_users;
+        document.getElementById('user-identifications').textContent = data.stats.total;
+        document.getElementById('active-username').textContent = data.username || 'Tamu';
+        document.getElementById('welcome-name').textContent = data.username ? `${data.username}.` : 'Penjelajah.';
+        document.getElementById('welcome-message').textContent = data.logged_in
+          ? 'Semua temuan tersimpan aman di ruang pribadimu.'
+          : 'Coba identifikasi sebagai tamu atau masuk untuk menyimpan temuan.';
+        document.getElementById('login-status').textContent = data.logged_in ? '● Aktif' : '○ Tamu';
+        document.getElementById('login-status').classList.toggle('is-guest', !data.logged_in);
+        document.getElementById('login-status-text').textContent = data.logged_in ? 'Masuk' : 'Belum masuk';
+        document.getElementById('dashboard-account-action').hidden = data.logged_in;
+
+        if (!data.logged_in) {
+          listEl.innerHTML = '<div class="empty-riwayat"><div class="e-icon">◈</div><div>Masuk untuk menyimpan hasil dan melihat riwayat pribadimu.</div></div>';
+          return;
+        }
+        if (!data.history.length) {
+          listEl.innerHTML = '<div class="empty-riwayat"><div class="e-icon">⌕</div><div>Belum ada temuan. Mulai identifikasi pertamamu!</div><a href="identifikasi.html" class="text-action">Mulai identifikasi ↗</a></div>';
+          return;
+        }
+        listEl.innerHTML = data.history.map(item => {
+          const rankDetails = [item.taxonomic_rank ? InsectApp.getTaxonomicRankLabel(item.taxonomic_rank) : '',
+            item.taxonomic_order ? `Ordo: ${item.taxonomic_order}` : '',
+            item.taxonomic_family ? `Famili: ${item.taxonomic_family}` : ''].filter(Boolean).map(InsectApp.escapeHtml).join(' · ');
+          return `<div class="riwayat-item">
+            <div class="riwayat-thumb">${item.photo_path ? `<img src="${InsectApp.escapeHtml(item.photo_path)}" alt="">` : '✳'}</div>
+            <div class="riwayat-info"><div class="r-nama">${InsectApp.escapeHtml(item.common_name)}</div>
+              <div class="r-latin">${InsectApp.escapeHtml(item.scientific_name)}</div>
+              ${rankDetails ? `<div class="r-ordo">${rankDetails}</div>` : ''}
+              <div class="r-ordo">Skor relatif model: ${Math.round(Number(item.confidence) * 100)}%</div></div>
+            <div class="riwayat-right"><span class="badge">${Math.round(Number(item.confidence) * 100)}%</span>
+              <span class="r-time">${InsectApp.escapeHtml(item.scanned_at)}</span></div></div>`;
+        }).join('');
+      } catch (error) {
+        ['stat-today', 'stat-total', 'stat-categories'].forEach(id => { document.getElementById(id).textContent = '—'; });
+        listEl.innerHTML = `<div class="empty-riwayat">${InsectApp.escapeHtml(error.message || 'Riwayat tidak dapat dimuat.')}</div>`;
+      }
+    }
+    document.getElementById('dashboard-account-action').addEventListener('click', () => InsectApp.openAuthDialog());
+    loadDashboard();
+  </script>
+</body>
+</html>

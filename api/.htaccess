@@ -1,0 +1,3 @@
+<FilesMatch "^(config\.php|gemini_config\.php|gemini_client\.php|schema\.sql)$">
+  Require all denied
+</FilesMatch>
