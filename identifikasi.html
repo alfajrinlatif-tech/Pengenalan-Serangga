@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d0b">
+  <meta name="description" content="Ambil atau unggah foto serangga untuk mendapatkan perkiraan identifikasi visual.">
+  <meta name="color-scheme" content="dark">
   <title>Identifikasi Serangga — InsectID</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,6 +58,7 @@
   </style>
 </head>
 <body class="identifikasi-page">
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
 
   <!-- NAVBAR -->
   <nav class="navbar navbar-contained">
@@ -72,7 +76,7 @@
     </div>
   </nav>
 
-  <main class="page">
+  <main class="page" id="main-content">
     <div class="container id-wrap">
       <div class="id-header" data-reveal><h1>Identifikasi Serangga</h1><p>Pindai serangga dengan kamera atau unggah foto.</p></div>
       <div class="id-layout">
@@ -188,12 +192,14 @@
       video.style.display = 'none';
       try {
         const data = await InsectApp.identifyPhoto(photo);
+        sessionStorage.removeItem('insectIdentificationError');
         sessionStorage.setItem('insectIdentificationResult', JSON.stringify(data));
         location.assign('hasil.html');
       } catch (error) {
         setLoading(false);
-        showCameraError(error.message || 'Identifikasi gagal. Silakan coba lagi.');
-        startCamera({ retainError: true });
+        sessionStorage.removeItem('insectIdentificationResult');
+        sessionStorage.setItem('insectIdentificationError', error.message || 'Identifikasi gagal. Silakan coba lagi.');
+        location.assign('hasil.html');
       }
     }
 
@@ -214,6 +220,10 @@
       if (!file) return;
       if (!file.type.startsWith('image/')) {
         showCameraError('Pilih file gambar yang valid.');
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        showCameraError('Ukuran foto maksimal 8 MB.');
         return;
       }
       hideCameraError();

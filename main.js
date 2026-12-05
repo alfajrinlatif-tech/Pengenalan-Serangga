@@ -2,10 +2,19 @@
 
 const navToggle = document.querySelector('.navbar-toggle');
 const navLinks = document.querySelector('.navbar-links');
+const skipLink = document.querySelector('.skip-link');
+if (skipLink && document.activeElement === skipLink) skipLink.blur();
 if (navToggle && navLinks) {
   navToggle.addEventListener('click', () => {
     const isOpen = navLinks.classList.toggle('open');
     navToggle.setAttribute('aria-expanded', String(isOpen));
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && navLinks.classList.contains('open')) {
+      navLinks.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+      navToggle.focus();
+    }
   });
   navLinks.addEventListener('click', event => {
     if (!event.target.closest('a, button')) return;
@@ -39,6 +48,7 @@ async function parseApiResponse(response, endpoint) {
 
 let accountCsrfToken = '';
 let accountUser = null;
+let authPreviousFocus = null;
 const accountNav = document.querySelector('.navbar-links');
 if (accountNav) {
   const accountItem = document.createElement('li');
@@ -110,10 +120,20 @@ async function loadAccount() {
 }
 
 function openAuthDialog() {
+  authPreviousFocus = document.activeElement;
   setAuthMode('login');
   document.getElementById('auth-error').textContent = '';
   authDialog.hidden = false;
+  document.body.classList.add('auth-open');
   (accountUser ? document.getElementById('auth-logout') : document.getElementById('auth-username')).focus();
+}
+
+function closeAuthDialog() {
+  authDialog.hidden = true;
+  document.body.classList.remove('auth-open');
+  if (authPreviousFocus && typeof authPreviousFocus.focus === 'function') {
+    authPreviousFocus.focus();
+  }
 }
 
 async function postAccount(payload) {
@@ -139,9 +159,29 @@ function playLoginFlight() {
 }
 
 document.getElementById('account-trigger')?.addEventListener('click', openAuthDialog);
-authDialog.querySelector('.auth-close').addEventListener('click', () => { authDialog.hidden = true; });
+authDialog.querySelector('.auth-close').addEventListener('click', closeAuthDialog);
 authDialog.addEventListener('click', event => {
-  if (event.target === authDialog) authDialog.hidden = true;
+  if (event.target === authDialog) closeAuthDialog();
+});
+document.addEventListener('keydown', event => {
+  if (authDialog.hidden) return;
+  if (event.key === 'Escape') {
+    closeAuthDialog();
+    return;
+  }
+  if (event.key !== 'Tab') return;
+  const focusable = [...authDialog.querySelectorAll('button:not([hidden]):not([disabled]), input:not([hidden]):not([disabled])')]
+    .filter(element => element.offsetParent !== null);
+  if (!focusable.length) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
 });
 authDialog.querySelectorAll('[data-auth-mode]').forEach(tab => {
   tab.addEventListener('click', () => setAuthMode(tab.dataset.authMode));
@@ -161,7 +201,7 @@ document.getElementById('auth-form').addEventListener('submit', async event => {
     });
     accountUser = result.username;
     renderAccountTrigger();
-    authDialog.hidden = true;
+    closeAuthDialog();
     form.reset();
     playLoginFlight();
   } catch (error) {
@@ -175,7 +215,7 @@ document.getElementById('auth-logout').addEventListener('click', async () => {
     await postAccount({ action: 'logout' });
     accountUser = null;
     renderAccountTrigger();
-    authDialog.hidden = true;
+    closeAuthDialog();
     if (currentPage === 'dashboard.html') location.reload();
   } catch (error) {
     document.getElementById('auth-error').textContent = error.message || 'Tidak dapat keluar.';

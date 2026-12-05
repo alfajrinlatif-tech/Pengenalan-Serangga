@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d0b">
+  <meta name="description" content="Lihat statistik dan riwayat identifikasi serangga milikmu.">
+  <meta name="color-scheme" content="dark">
   <title>Dashboard — InsectID</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,6 +13,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="dashboard-page">
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
   <nav class="navbar navbar-contained">
     <div class="navbar-container">
       <a class="navbar-brand" href="index.html"><span class="brand-icon">✳</span>Insect<span>ID</span></a>
@@ -21,7 +25,7 @@
       </ul>
     </div>
   </nav>
-  <main class="page">
+  <main class="page" id="main-content">
     <div class="container dash-wrap">
       <header class="dash-header" data-reveal>
         <div><p class="eyebrow">RUANG EKSPLORASI PRIBADI</p><h1>Dashboard<span>.</span></h1>
@@ -68,7 +72,9 @@
         <div class="history-heading"><div><p class="eyebrow">CATATAN PENEMUAN</p><h2>Riwayat identifikasi</h2></div>
           <span class="history-private">◉ Hanya terlihat olehmu</span></div>
         <div class="riwayat-box glass-panel">
-          <div class="riwayat-head"><h3>Temuan terbaru</h3><a href="identifikasi.html">＋ Tambah temuan</a></div>
+          <div class="riwayat-head"><h3>Temuan terbaru</h3>
+            <label class="history-search"><span class="sr-only">Cari riwayat</span><input id="history-search" type="search" placeholder="Cari temuan..." autocomplete="off"></label>
+            <a href="identifikasi.html">＋ Tambah temuan</a></div>
           <div id="riwayat-list"><div class="empty-riwayat"><div class="e-icon">✳</div><div>Memuat riwayat...</div></div></div>
         </div>
       </section>
@@ -117,6 +123,28 @@
             <div class="riwayat-right"><span class="badge">${Math.round(Number(item.confidence) * 100)}%</span>
               <span class="r-time">${InsectApp.escapeHtml(item.scanned_at)}</span></div></div>`;
         }).join('');
+        const searchInput = document.getElementById('history-search');
+        searchInput?.addEventListener('input', event => {
+          const query = event.target.value.trim().toLowerCase();
+          let visibleCount = 0;
+          listEl.querySelectorAll('.riwayat-item').forEach(item => {
+            const matches = item.textContent.toLowerCase().includes(query);
+            item.hidden = !matches;
+            if (matches) visibleCount += 1;
+          });
+          let noMatches = listEl.querySelector('.history-no-matches');
+          if (!visibleCount && query) {
+            if (!noMatches) {
+              noMatches = document.createElement('div');
+              noMatches.className = 'empty-riwayat history-no-matches';
+              noMatches.textContent = 'Tidak ada temuan yang cocok.';
+              listEl.appendChild(noMatches);
+            }
+            noMatches.hidden = false;
+          } else if (noMatches) {
+            noMatches.hidden = true;
+          }
+        });
       } catch (error) {
         ['stat-today', 'stat-total', 'stat-categories'].forEach(id => { document.getElementById(id).textContent = '—'; });
         listEl.innerHTML = `<div class="empty-riwayat">${InsectApp.escapeHtml(error.message || 'Riwayat tidak dapat dimuat.')}</div>`;

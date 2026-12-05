@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090d0b">
+  <meta name="description" content="Hasil identifikasi serangga dan informasi singkatnya.">
+  <meta name="color-scheme" content="dark">
   <title>Hasil Identifikasi — InsectID</title>
   <link rel="stylesheet" href="style.css">
   <style>
@@ -29,6 +31,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
   <nav class="navbar">
     <a class="navbar-brand" href="index.html"><span class="brand-icon">✳</span>Insect<span>ID</span></a>
   </nav>
@@ -43,8 +46,18 @@
   <script>
     const card = document.getElementById('hasil-card');
     let data = null;
+    let identificationError = null;
     try { data = JSON.parse(sessionStorage.getItem('insectIdentificationResult') || 'null'); } catch (_) {}
-    if (data) {
+    try { identificationError = sessionStorage.getItem('insectIdentificationError'); } catch (_) {}
+    if (identificationError) {
+      sessionStorage.removeItem('insectIdentificationError');
+      card.innerHTML = `
+        <div class="empty-result">
+          <div style="font-size:2rem;margin-bottom:10px">⌕</div>
+          <p style="margin-bottom:14px">${InsectApp.escapeHtml(identificationError)}</p>
+          <a href="identifikasi.html" class="primary" style="display:inline-flex;min-height:44px;align-items:center;padding:0 18px;border-radius:10px;background:#10b981;color:#06120d;font-weight:800">Coba lagi</a>
+        </div>`;
+    } else if (data) {
       card.replaceChildren();
       if (data.photo_path) {
         const image = document.createElement('img');
