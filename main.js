@@ -35,13 +35,19 @@ async function parseApiResponse(response, endpoint) {
   } catch (error) {
     if (/^\s*<\?php\b/i.test(responseText)) {
       throw new Error(
-        'Server mengirim kode sumber PHP, bukan JSON. Jalankan Apache di XAMPP dan buka '
-        + 'http://localhost/insect-web/ (jangan gunakan Live Server atau file://).'
+        `Server mengirim kode sumber PHP untuk endpoint ${endpoint}, bukan JSON. `
+        + 'PHP tidak dijalankan oleh hosting. Pastikan Railway memakai service PHP, bukan static site.'
+      );
+    }
+    if (response.status === 405) {
+      throw new Error(
+        `Server menolak metode HTTP untuk endpoint ${endpoint} (HTTP 405). `
+        + 'Pastikan URL API diarahkan ke service PHP di Railway, bukan ke static site atau halaman frontend.'
       );
     }
     throw new Error(
       `Respons ${endpoint} bukan JSON yang valid (HTTP ${response.status}). `
-      + 'Pastikan Apache/PHP aktif dan URL aplikasi dibuka melalui localhost.'
+      + 'Pastikan endpoint API dilayani PHP pada hosting dan periksa responsnya di Network pada Developer Tools.'
     );
   }
 }
