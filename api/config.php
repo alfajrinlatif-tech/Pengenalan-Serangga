@@ -30,6 +30,16 @@ foreach ($databaseDefaults as $name => $default) {
     }
 }
 
+$databasePort = getenv('DB_PORT');
+$databasePort = $databasePort === false || trim($databasePort) === ''
+    ? 3306
+    : filter_var(trim($databasePort), FILTER_VALIDATE_INT, [
+        'options' => ['min_range' => 1, 'max_range' => 65535],
+    ]);
+if ($databasePort === false) {
+    throw new RuntimeException('Konfigurasi DB_PORT harus berupa angka antara 1 dan 65535.');
+}
+
 $applicationSecret = getenv('APP_SECRET');
 if ($appEnvironment === 'production'
     && (!is_string($applicationSecret) || strlen($applicationSecret) < 32
@@ -48,6 +58,7 @@ define(
         : 'local-development-secret-do-not-deploy'
 );
 define('DB_HOST', $databaseSettings['DB_HOST']);
+define('DB_PORT', (int) $databasePort);
 define('DB_NAME', $databaseSettings['DB_NAME']);
 define('DB_USER', $databaseSettings['DB_USER']);
 define('DB_PASS', $databaseSettings['DB_PASS']);

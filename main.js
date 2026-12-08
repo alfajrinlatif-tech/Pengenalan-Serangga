@@ -223,30 +223,6 @@ document.getElementById('auth-logout').addEventListener('click', async () => {
 });
 loadAccount().catch(error => console.warn('Account state could not be loaded:', error));
 
-const TAXONOMIC_RANKS_ID = {
-  class: 'Kelas',
-  family: 'Famili',
-  form: 'Bentuk',
-  genus: 'Genus',
-  kingdom: 'Kerajaan',
-  model_category: 'Kategori visual model',
-  order: 'Ordo',
-  phylum: 'Filum',
-  suborder: 'Subordo',
-  subspecies: 'Subspesies',
-  subfamily: 'Subfamili',
-  superfamily: 'Superfamili',
-  species: 'Spesies',
-  tribe: 'Tribus',
-  variety: 'Varietas',
-  complex: 'Kompleks spesies'
-};
-
-function getTaxonomicRankLabel(rank) {
-  if (!rank) return 'Kategori model';
-  return TAXONOMIC_RANKS_ID[String(rank).toLowerCase()] || `Kelompok (${rank})`;
-}
-
 async function identifyPhoto(file) {
   if (location.protocol === 'file:') {
     throw new Error(
@@ -270,20 +246,6 @@ async function identifyPhoto(file) {
   return result;
 }
 
-async function testGeminiConnection() {
-  let response;
-  try {
-    response = await fetch('api/gemini_test.php');
-  } catch (error) {
-    throw new Error('Tidak dapat terhubung ke server. Periksa koneksi internet dan Apache.');
-  }
-  const result = await parseApiResponse(response, 'pengujian Gemini');
-  if (!response.ok) {
-    throw new Error(result.error || 'Koneksi Gemini gagal.');
-  }
-  return result;
-}
-
 async function getDashboardData() {
   const response = await fetch('api/history.php', { credentials: 'same-origin' });
   const result = await parseApiResponse(response, 'riwayat');
@@ -291,71 +253,6 @@ async function getDashboardData() {
     throw new Error(result.error || 'Tidak dapat memuat riwayat.');
   }
   return result;
-}
-
-function renderHasil(data, container) {
-  container.replaceChildren();
-
-  const wrapper = document.createElement('div');
-  wrapper.className = 'hasil-wrapper';
-
-  if (data.photo_path) {
-    const photo = document.createElement('div');
-    photo.className = 'hasil-foto';
-    const image = document.createElement('img');
-    image.src = data.photo_path;
-    image.alt = data.common_name || data.scientific_name;
-    photo.appendChild(image);
-    wrapper.appendChild(photo);
-  }
-
-  const info = document.createElement('div');
-  info.className = 'hasil-info';
-  const name = document.createElement('h2');
-  name.className = 'hasil-nama';
-  name.textContent = data.common_name || data.scientific_name;
-  info.appendChild(name);
-
-  const scientificName = document.createElement('div');
-  scientificName.className = 'hasil-ilmiah';
-  scientificName.textContent = `Nama latin: ${data.scientific_name || ''}`;
-  info.appendChild(scientificName);
-
-  if (data.model_name) {
-    const modelName = document.createElement('p');
-    modelName.className = 'hasil-value';
-    modelName.textContent = `Dianalisis dengan Gemini: ${data.model_name}`;
-    info.appendChild(modelName);
-  }
-
-  [
-    ['Deskripsi singkat', data.description],
-    ['Makanan', data.food_info],
-    ['Habitat', data.habitat],
-    ['Ciri-ciri fisik', data.physical_traits],
-    ['Peran dalam ekosistem', data.ecosystem_role]
-  ].forEach(([label, value]) => {
-    const item = document.createElement('section');
-    item.className = 'hasil-item';
-    const title = document.createElement('div');
-    title.className = 'hasil-label';
-    title.textContent = label;
-    const detail = document.createElement('p');
-    detail.className = 'hasil-value';
-    detail.textContent = value || 'Belum diketahui.';
-    item.append(title, detail);
-    info.appendChild(item);
-  });
-
-  if (Number.isFinite(Number(data.confidence))) {
-    const confidence = document.createElement('p');
-    confidence.className = 'hasil-value';
-    confidence.textContent = `Keyakinan model: ${Math.round(Number(data.confidence) * 100)}% — hasil AI dapat keliru.`;
-    info.appendChild(confidence);
-  }
-
-  wrapper.appendChild(info);
-  container.appendChild(wrapper);
 }
 
 function compressImage(file) {
@@ -468,10 +365,7 @@ window.InsectApp = {
   openAuthDialog,
   getAccount: () => accountUser,
   identifyPhoto,
-  testGeminiConnection,
   getDashboardData,
-  getTaxonomicRankLabel,
-  renderHasil,
   compressImage,
   startCamera,
   stopCamera,

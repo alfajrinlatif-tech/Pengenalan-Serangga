@@ -111,14 +111,10 @@
           return;
         }
         listEl.innerHTML = data.history.map(item => {
-          const rankDetails = [item.taxonomic_rank ? InsectApp.getTaxonomicRankLabel(item.taxonomic_rank) : '',
-            item.taxonomic_order ? `Ordo: ${item.taxonomic_order}` : '',
-            item.taxonomic_family ? `Famili: ${item.taxonomic_family}` : ''].filter(Boolean).map(InsectApp.escapeHtml).join(' · ');
           return `<div class="riwayat-item">
             <div class="riwayat-thumb">${item.photo_path ? `<img src="${InsectApp.escapeHtml(item.photo_path)}" alt="">` : '✳'}</div>
             <div class="riwayat-info"><div class="r-nama">${InsectApp.escapeHtml(item.common_name)}</div>
               <div class="r-latin">${InsectApp.escapeHtml(item.scientific_name)}</div>
-              ${rankDetails ? `<div class="r-ordo">${rankDetails}</div>` : ''}
               <div class="r-ordo">Skor relatif model: ${Math.round(Number(item.confidence) * 100)}%</div></div>
             <div class="riwayat-right"><span class="badge">${Math.round(Number(item.confidence) * 100)}%</span>
               <span class="r-time">${InsectApp.escapeHtml(item.scanned_at)}</span></div></div>`;

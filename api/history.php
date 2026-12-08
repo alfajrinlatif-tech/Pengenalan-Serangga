@@ -16,11 +16,8 @@ try {
 
     if ($userId !== null) {
         $historyStatement = $connection->prepare(
-            'SELECT id, common_name, scientific_name, taxonomic_rank, taxonomic_order,
-                    taxonomic_family, taxon_url, reference_photo_url, wikipedia_url,
-                    candidates_json, description, food_info, habitat,
-                    physical_traits, ecosystem_role, description_citation,
-                    description_license_name, description_license_url, confidence, photo_path,
+            'SELECT id, common_name, scientific_name, description, food_info, habitat,
+                    physical_traits, ecosystem_role, confidence, photo_path,
                     DATE_FORMAT(scanned_at, "%Y-%m-%d %H:%i") AS scanned_at
              FROM scans
              WHERE user_id = :user_id

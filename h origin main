@@ -1,0 +1,22 @@
+ README.md                                          |   3 [32m+[m[31m-[m
+ api/history.php                                    |   7 [32m+[m[31m-[m
+ api/identify.php                                   | 422 [31m-------------[m
+ api/migrations/20261126_add_scan_taxonomy.sql      |   6 [31m-[m
+ api/migrations/20261129_add_taxon_info_cache.sql   |  11 [31m-[m
+ api/schema.sql                                     |  18 [31m-[m
+ api/taxonomy_service.php                           | 227 [31m-------[m
+ assets/models/bioclip-2/LICENSE                    |  31 [31m-[m
+ assets/models/bioclip-2/NOTICE.txt                 |  23 [31m-[m
+ assets/models/bioclip-2/bioclip-2_224_fp16.json    |  18 [31m-[m
+ assets/models/bioclip-2/bioclip-2_224_fp16.tflite  |   3 [31m-[m
+ .../bioclip-2_pollinator-orders-asia_v1.fpack      |   3 [31m-[m
+ assets/models/insectdct/LICENSE                    | 674 [31m---------------------[m
+ assets/models/insectdct/NOTICE.txt                 |  22 [31m-[m
+ .../insectdct/insectdct-cls-v7-eff2s_224_fp16.json | 201 [31m------[m
+ .../insectdct-cls-v7-eff2s_224_fp16.tflite         |   3 [31m-[m
+ .../models/insectdct/insectdct-v8s_640_fp16.json   |  22 [31m-[m
+ .../models/insectdct/insectdct-v8s_640_fp16.tflite |   3 [31m-[m
+ dashboard.html                                     |   4 [31m-[m
+ local-model.js                                     | 560 [31m-----------------[m
+ main.js                                            | 106 [31m----[m
+ 21 files changed, 3 insertions(+), 2364 deletions(-)
