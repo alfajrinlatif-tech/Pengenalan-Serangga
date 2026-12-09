@@ -92,6 +92,38 @@ foreach (geminiModelCandidates($settings['model']) as $candidate) {
         break;
     }
 
+    $openAiPayload = [
+        'model' => $candidate,
+        'messages' => [[
+            'role' => 'user',
+            'content' => [
+                ['type' => 'text', 'text' => $prompt],
+                ['type' => 'image_url', 'image_url' => [
+                    'url' => 'data:' . $mimeType . ';base64,' . base64_encode($imageData),
+                ]],
+            ],
+        ]],
+        'temperature' => 0.1,
+        'max_tokens' => 700,
+    ];
+    $openAiUrl = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+    $openAiResult = geminiApiCall('POST', $openAiUrl, $openAiPayload, $settings['api_key']);
+    $openAiStatus = (int) $openAiResult['status'];
+    $openAiText = $openAiResult['body']['choices'][0]['message']['content'] ?? null;
+    if ($openAiResult['transport_error'] === null
+        && $openAiStatus >= 200
+        && $openAiStatus < 300
+        && is_string($openAiText)) {
+        $openAiResult['body'] = [
+            'candidates' => [[
+                'content' => ['parts' => [['text' => $openAiText]]],
+            ]],
+        ];
+        $result = $openAiResult;
+        $usedModel = $candidate;
+        break;
+    }
+
     if ($candidateStatus !== 404) {
         $result = $candidateResult;
         break;
