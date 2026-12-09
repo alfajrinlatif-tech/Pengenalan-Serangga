@@ -76,7 +76,12 @@ function geminiErrorResponse(array $result): void
         jsonResponse(['error' => 'Batas penggunaan Gemini tercapai. Tunggu hingga kuota tersedia kembali, lalu coba lagi.'], 429);
     }
     if ($status === 404) {
-        jsonResponse(['error' => 'Model Gemini tidak ditemukan atau tidak tersedia untuk API Key ini. Set GEMINI_MODEL=gemini-2.5-flash pada environment variable Railway, lalu redeploy.'], 502);
+        $detail = trim($apiMessage);
+        jsonResponse([
+            'error' => $detail !== ''
+                ? 'Gemini menolak model atau format permintaan: ' . $detail
+                : 'Model Gemini tidak ditemukan atau tidak tersedia untuk API Key ini. Set GEMINI_MODEL=gemini-2.5-flash pada environment variable Railway, lalu redeploy.',
+        ], 502);
     }
     if ($status >= 500) {
         jsonResponse(['error' => 'Layanan Gemini sedang mengalami gangguan. Coba lagi beberapa saat.'], 502);
