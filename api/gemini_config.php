@@ -11,11 +11,16 @@ function loadGeminiSettings(): array
     $model = getenv('GEMINI_MODEL');
     $model = is_string($model) && trim($model) !== ''
         ? trim($model)
-        : 'gemini-2.5-flash';
+        : 'gemini-3.5-flash-lite';
 
-    // gemini-3.5-flash-lite is not a valid public model name.
-    if ($model === 'gemini-3.5-flash-lite') {
-        $model = 'gemini-2.5-flash';
+    if (in_array($model, [
+        'gemini-1.5-flash',
+        'gemini-1.5-flash-latest',
+        'gemini-2.0-flash',
+        'gemini-2.5-flash',
+        'gemini-2.5-flash-lite',
+    ], true)) {
+        $model = 'gemini-3.5-flash-lite';
     }
 
     if (!preg_match('/^[A-Za-z0-9._-]{1,100}$/', $model)) {
@@ -32,8 +37,7 @@ function geminiModelCandidates(string $configuredModel): array
 {
     $candidates = [
         $configuredModel,
-        'gemini-2.5-flash',
-        'gemini-2.5-flash-lite',
+        'gemini-3.5-flash-lite',
     ];
 
     $unique = [];

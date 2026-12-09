@@ -30,7 +30,7 @@ Identifikasi serangga berbasis HTML, CSS, JavaScript, PHP, MySQL, dan Gemini API
    - `APP_SECRET` = secret acak minimal 32 karakter
    - `DB_HOST`, `DB_NAME`, `DB_USER`, dan `DB_PASS` = detail koneksi MySQL. Bila provider memberi port non-default, set juga `DB_PORT`.
    - `GEMINI_API_KEY` = API key Gemini
-   - Opsional: `GEMINI_MODEL=gemini-2.5-flash`
+   - Opsional: `GEMINI_MODEL=gemini-3.5-flash-lite`
 3. Import `api/schema.sql` ke database Railway. Jika database sudah berisi tabel, jalankan migrasi yang belum diterapkan sesuai urutan pada bagian persiapan production di atas.
 4. Deploy ulang, lalu buka `/api/account.php` pada domain Railway. Endpoint ini harus membalas JSON dengan status HTTP 200. Jangan menguji `gemini_identify.php` dengan membuka URL langsung di browser; endpoint tersebut hanya menerima POST berisi foto.
 5. Setelah endpoint akun membalas JSON, coba pendaftaran dan identifikasi dari halaman aplikasi. Untuk mendiagnosis kegagalan, periksa URL dan status request `api/account.php` atau `api/gemini_identify.php` pada tab Network di Developer Tools.

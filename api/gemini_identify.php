@@ -94,7 +94,7 @@ if ($modelsResult['transport_error'] === null && $modelsResult['status'] >= 200 
         }
         $shortName = preg_replace('#^models/#', '', $name);
         if (is_string($shortName)
-            && preg_match('/^gemini-2(?:\.|-)/', $shortName)
+            && preg_match('/^gemini-(?:3\.5|3|4)/', $shortName)
             && stripos($shortName, 'embedding') === false) {
             $models[] = $shortName;
         }
