@@ -77,11 +77,10 @@ function geminiErrorResponse(array $result): void
     }
     if ($status === 404) {
         $detail = trim($apiMessage);
-        $bodyDetail = json_encode($result['body'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         jsonResponse([
             'error' => $detail !== ''
                 ? 'Gemini menolak model atau format permintaan: ' . $detail
-                : 'Gemini 404: ' . ($bodyDetail !== false ? $bodyDetail : 'Respons model tidak tersedia.'),
+                : 'Tidak ada model Gemini untuk gambar yang tersedia pada API key ini.',
         ], 502);
     }
     if ($status >= 500) {

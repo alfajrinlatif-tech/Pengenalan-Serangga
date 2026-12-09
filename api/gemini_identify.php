@@ -78,7 +78,41 @@ $payload = [
 
 $result = null;
 $usedModel = $settings['model'];
-foreach (geminiModelCandidates($settings['model']) as $candidate) {
+$modelsResult = geminiApiCall(
+    'GET',
+    'https://generativelanguage.googleapis.com/v1beta/models?pageSize=100',
+    null,
+    $settings['api_key']
+);
+$models = [];
+if ($modelsResult['transport_error'] === null && $modelsResult['status'] >= 200 && $modelsResult['status'] < 300) {
+    foreach (($modelsResult['body']['models'] ?? []) as $model) {
+        $name = $model['name'] ?? null;
+        $methods = $model['supportedGenerationMethods'] ?? [];
+        if (!is_string($name) || !is_array($methods) || !in_array('generateContent', $methods, true)) {
+            continue;
+        }
+        $shortName = preg_replace('#^models/#', '', $name);
+        if (is_string($shortName) && stripos($shortName, 'gemini') === 0) {
+            $models[] = $shortName;
+        }
+    }
+}
+
+$preferredModels = [];
+$modelCandidates = array_merge([$settings['model']], geminiModelCandidates($settings['model']), $models);
+foreach ($modelCandidates as $candidate) {
+    $candidate = trim((string) $candidate);
+    if ($candidate !== ''
+        && !in_array($candidate, $preferredModels, true)
+        && stripos($candidate, 'embedding') === false
+        && stripos($candidate, 'tts') === false
+        && stripos($candidate, 'image') === false) {
+        $preferredModels[] = $candidate;
+    }
+}
+
+foreach ($preferredModels as $candidate) {
     $url = 'https://generativelanguage.googleapis.com/v1beta/models/'
         . rawurlencode($candidate) . ':generateContent';
     $candidateResult = geminiApiCall('POST', $url, $payload, $settings['api_key']);
