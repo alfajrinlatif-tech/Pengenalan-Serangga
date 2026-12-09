@@ -21,18 +21,43 @@ if ($settings['api_key'] === '') {
 
 enforceApiRateLimit('gemini_test', 20, 60);
 
-$url = 'https://generativelanguage.googleapis.com/v1beta/models/'
-    . rawurlencode($settings['model']);
-$result = geminiApiCall('GET', $url, null, $settings['api_key']);
-if ($result['transport_error'] !== null
+$payload = [
+    'contents' => [[
+        'parts' => [['text' => 'Balas dengan satu kata: OK']],
+    ]],
+];
+$result = null;
+$usedModel = $settings['model'];
+foreach (geminiModelCandidates($settings['model']) as $candidate) {
+    $url = 'https://generativelanguage.googleapis.com/v1beta/models/'
+        . rawurlencode($candidate) . ':generateContent';
+    $candidateResult = geminiApiCall('POST', $url, $payload, $settings['api_key']);
+    $candidateStatus = (int) $candidateResult['status'];
+
+    if ($candidateResult['transport_error'] === null
+        && $candidateStatus >= 200
+        && $candidateStatus < 300) {
+        $result = $candidateResult;
+        $usedModel = $candidate;
+        break;
+    }
+
+    if ($candidateStatus !== 404) {
+        $result = $candidateResult;
+        break;
+    }
+    $result = $candidateResult;
+}
+
+if ($result === null
+    || $result['transport_error'] !== null
     || $result['status'] < 200
-    || $result['status'] >= 300
-    || !is_string($result['body']['name'] ?? null)) {
+    || $result['status'] >= 300) {
     geminiErrorResponse($result);
 }
 
 jsonResponse([
     'ok' => true,
     'message' => 'Koneksi Gemini berhasil.',
-    'model' => $settings['model'],
+    'model' => $usedModel,
 ]);

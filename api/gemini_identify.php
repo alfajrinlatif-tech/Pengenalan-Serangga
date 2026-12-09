@@ -94,10 +94,33 @@ $payload = [
     ],
 ];
 
-$url = 'https://generativelanguage.googleapis.com/v1beta/models/'
-    . rawurlencode($settings['model']) . ':generateContent';
-$result = geminiApiCall('POST', $url, $payload, $settings['api_key']);
-if ($result['transport_error'] !== null || $result['status'] < 200 || $result['status'] >= 300) {
+$result = null;
+$usedModel = $settings['model'];
+foreach (geminiModelCandidates($settings['model']) as $candidate) {
+    $url = 'https://generativelanguage.googleapis.com/v1beta/models/'
+        . rawurlencode($candidate) . ':generateContent';
+    $candidateResult = geminiApiCall('POST', $url, $payload, $settings['api_key']);
+    $candidateStatus = (int) $candidateResult['status'];
+
+    if ($candidateResult['transport_error'] === null
+        && $candidateStatus >= 200
+        && $candidateStatus < 300) {
+        $result = $candidateResult;
+        $usedModel = $candidate;
+        break;
+    }
+
+    if ($candidateStatus !== 404) {
+        $result = $candidateResult;
+        break;
+    }
+    $result = $candidateResult;
+}
+
+if ($result === null
+    || $result['transport_error'] !== null
+    || $result['status'] < 200
+    || $result['status'] >= 300) {
     geminiErrorResponse($result);
 }
 
@@ -212,5 +235,5 @@ jsonResponse([
     'confidence' => (float) $confidence,
     'photo_path' => $userId === null ? null : 'api/photo.php?id=' . (int) database()->lastInsertId(),
     'saved' => $userId !== null,
-    'model_name' => $settings['model'],
+    'model_name' => $usedModel,
 ]);

@@ -27,3 +27,23 @@ function loadGeminiSettings(): array
         'model' => $model,
     ];
 }
+
+function geminiModelCandidates(string $configuredModel): array
+{
+    $candidates = [
+        $configuredModel,
+        'gemini-2.5-flash',
+        'gemini-2.5-flash-lite',
+        'gemini-2.0-flash',
+    ];
+
+    $unique = [];
+    foreach ($candidates as $candidate) {
+        $candidate = trim($candidate);
+        if ($candidate !== '' && !in_array($candidate, $unique, true)) {
+            $unique[] = $candidate;
+        }
+    }
+
+    return $unique;
+}
