@@ -49,24 +49,6 @@ if ($imageData === false) {
     jsonResponse(['error' => 'Foto tidak dapat dibaca oleh server.'], 500);
 }
 
-$responseSchema = [
-    'type' => 'OBJECT',
-    'properties' => [
-        'is_insect' => ['type' => 'BOOLEAN'],
-        'confidence' => ['type' => 'NUMBER'],
-        'common_name' => ['type' => 'STRING'],
-        'scientific_name' => ['type' => 'STRING'],
-        'description' => ['type' => 'STRING'],
-        'food_info' => ['type' => 'STRING'],
-        'habitat' => ['type' => 'STRING'],
-        'physical_traits' => ['type' => 'STRING'],
-        'ecosystem_role' => ['type' => 'STRING'],
-    ],
-    'required' => [
-        'is_insect', 'confidence', 'common_name', 'scientific_name', 'description',
-        'food_info', 'habitat', 'physical_traits', 'ecosystem_role',
-    ],
-];
 $prompt = 'Analisis foto ini untuk identifikasi serangga. Jawab dalam bahasa Indonesia. '
     . 'Tentukan is_insect hanya jika objek utama jelas merupakan serangga (kelas Insecta), bukan laba-laba, '
     . 'hewan lain, benda, atau foto yang tidak jelas. Jangan menebak spesies. Jika spesies tidak dapat '
@@ -74,8 +56,10 @@ $prompt = 'Analisis foto ini untuk identifikasi serangga. Jawab dalam bahasa Ind
     . 'umum dan nama ilmiah. confidence adalah keyakinan antara 0 dan 1 bahwa identifikasi serangga '
     . 'tersebut benar. Bila bukan serangga atau tidak yakin, is_insect=false atau confidence rendah, '
     . 'dan kosongkan nama/deskripsi. Jangan mengarang fakta; untuk makanan, habitat, ciri, atau peran '
-    . 'ekosistem yang tidak dapat diketahui, isi "Belum diketahui". Berikan deskripsi singkat yang '
-    . 'dibatasi pada hal yang terlihat atau fakta umum yang dapat dipastikan.';
+    . 'ekosistem yang tidak dapat diketahui, isi "Belum diketahui". '
+    . 'Balas HANYA dengan satu objek JSON valid tanpa markdown atau teks lain. '
+    . 'Gunakan kunci tepat: is_insect, confidence, common_name, scientific_name, description, '
+    . 'food_info, habitat, physical_traits, ecosystem_role.';
 $payload = [
     'contents' => [[
         'parts' => [
@@ -87,8 +71,6 @@ $payload = [
         ],
     ]],
     'generationConfig' => [
-        'responseMimeType' => 'application/json',
-        'responseSchema' => $responseSchema,
         'temperature' => 0.1,
         'maxOutputTokens' => 700,
     ],
@@ -125,7 +107,15 @@ if ($result === null
 }
 
 $text = $result['body']['candidates'][0]['content']['parts'][0]['text'] ?? null;
-$identification = is_string($text) ? json_decode($text, true) : null;
+$identification = null;
+if (is_string($text)) {
+    $text = trim($text);
+    if (str_starts_with($text, '```')) {
+        $text = preg_replace('/^```(?:json)?\s*/i', '', $text);
+        $text = preg_replace('/\s*```$/', '', (string) $text);
+    }
+    $identification = json_decode(trim($text), true);
+}
 if (!is_array($identification) || json_last_error() !== JSON_ERROR_NONE) {
     jsonResponse(['error' => 'Respons Gemini tidak dapat dibaca. Coba ambil foto yang lebih jelas.'], 502);
 }
