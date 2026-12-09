@@ -88,6 +88,10 @@ function geminiErrorResponse(array $result): void
         jsonResponse(['error' => 'Layanan Gemini sedang mengalami gangguan. Coba lagi beberapa saat.'], 502);
     }
 
+    $bodyDetail = json_encode($result['body'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     error_log('Gemini API returned HTTP ' . $status . '.');
-    jsonResponse(['error' => 'Gemini tidak dapat memproses permintaan ini. Periksa konfigurasi dan coba lagi.'], 502);
+    jsonResponse([
+        'error' => 'Gemini HTTP ' . $status . ': '
+            . ($bodyDetail !== false ? $bodyDetail : 'Respons tidak dapat dibaca.'),
+    ], 502);
 }
