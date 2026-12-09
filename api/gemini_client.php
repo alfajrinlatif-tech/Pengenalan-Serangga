@@ -77,10 +77,11 @@ function geminiErrorResponse(array $result): void
     }
     if ($status === 404) {
         $detail = trim($apiMessage);
+        $bodyDetail = json_encode($result['body'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         jsonResponse([
             'error' => $detail !== ''
                 ? 'Gemini menolak model atau format permintaan: ' . $detail
-                : 'Model Gemini tidak ditemukan atau tidak tersedia untuk API Key ini. Set GEMINI_MODEL=gemini-2.5-flash pada environment variable Railway, lalu redeploy.',
+                : 'Gemini 404: ' . ($bodyDetail !== false ? $bodyDetail : 'Respons model tidak tersedia.'),
         ], 502);
     }
     if ($status >= 500) {
