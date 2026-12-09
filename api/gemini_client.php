@@ -67,7 +67,7 @@ function geminiErrorResponse(array $result): void
     if (stripos($apiMessage, 'API key') !== false
         || stripos($apiMessage, 'api_key') !== false
         || $apiStatus === 'API_KEY_INVALID') {
-        jsonResponse(['error' => 'API Key Gemini tidak valid atau permintaan ditolak. Periksa GEMINI_API_KEY di file .env.'], 401);
+        jsonResponse(['error' => 'API Key Gemini tidak valid atau permintaan ditolak. Periksa GEMINI_API_KEY pada environment variable Railway atau file .env lokal.'], 401);
     }
     if ($status === 401 || $status === 403) {
         jsonResponse(['error' => 'Gemini menolak akses. Periksa API Key, izin Gemini API, dan akses model pada Google AI Studio.'], 403);
@@ -76,7 +76,7 @@ function geminiErrorResponse(array $result): void
         jsonResponse(['error' => 'Batas penggunaan Gemini tercapai. Tunggu hingga kuota tersedia kembali, lalu coba lagi.'], 429);
     }
     if ($status === 404) {
-        jsonResponse(['error' => 'Model Gemini tidak ditemukan atau tidak tersedia untuk API Key ini. Periksa GEMINI_MODEL di file .env.'], 502);
+        jsonResponse(['error' => 'Model Gemini tidak ditemukan atau tidak tersedia untuk API Key ini. Set GEMINI_MODEL=gemini-2.5-flash pada environment variable Railway, lalu redeploy.'], 502);
     }
     if ($status >= 500) {
         jsonResponse(['error' => 'Layanan Gemini sedang mengalami gangguan. Coba lagi beberapa saat.'], 502);

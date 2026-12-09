@@ -16,7 +16,7 @@ try {
 }
 
 if ($settings['api_key'] === '') {
-    jsonResponse(['error' => 'API Key belum dikonfigurasi. Isi GEMINI_API_KEY di file .env lalu uji kembali.'], 503);
+    jsonResponse(['error' => 'API Key belum dikonfigurasi. Set GEMINI_API_KEY pada environment variable Railway atau file .env lokal, lalu redeploy.'], 503);
 }
 
 enforceApiRateLimit('gemini_test', 20, 60);
